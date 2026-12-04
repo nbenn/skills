@@ -61,7 +61,18 @@ From the clone:
 
 Fix what fails before going on.
 
-## 5. Open the PR
+## 5. Review the change by file type
+
+Pick the review by what each changed file is, not by the PR as a whole.
+
+- **Text**, which is most changes here: skill templates and `SKILL.md`, rules, references and catalogue entries.
+  Check it against the clone's `CLAUDE.md`, under "What goes where" (no project facts, examples in general terms, a project-only change kept in the project's settings) and "Shape" (`SKILL.md` an index under about 300 lines, no sentence that does not change what the agent does); against the `public-text` rule; and with `/writing check` on each changed file.
+  Never run the code audit on text: its habits are about code, and its subagents find almost nothing there.
+- **Code**, such as the renderer, the guard scripts, a skill's `scripts/` and the repo's `tools/`, gets the code audit as any change does: `/audit change <diff> <clone> <repo>`, with a diff of those files only.
+
+Fix what the review finds before opening the PR, and say in the PR body which review each part got, so that a reviewer of the PR picks the same.
+
+## 6. Open the PR
 
 Commit in the clone: an imperative subject under 70 characters, and a body that says why.
 Push the branch to `origin`, or to `fork` without push access, and open the PR against the default branch:
