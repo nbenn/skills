@@ -268,7 +268,8 @@ Propose it to the user, who makes the call.
 - **The user's call.** Draft the entry or the example in the reply, rendered, and add it only once the user says yes.
 - **Where the files live.** The general catalogue is part of this skill, in `references/` of its source repo; a project's additions are in its settings directory.
   An installed copy of either, such as a plugin cache or a copy that a workspace provisions, is replaced on its next update, so never edit it there.
-  Make the change in a clone of the repo that the file comes from, pull first, commit and push; if this session has none, give the user the entry or example to add there.
+  Hand an addition to the general catalogue to the `contribute` skill, which makes it in the source repo and opens a PR.
+  Make an addition to the project's in a clone of the repo that holds its settings, pull first, commit and push; if this session has none, give the user the entry or example to add there.
 {% endblock %}
 
 {% block session_title %}

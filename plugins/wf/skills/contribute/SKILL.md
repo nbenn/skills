@@ -1,0 +1,80 @@
+---
+name: contribute
+description: Use when a skill, rule, hook or habit catalogue of these plugins should change for every project, as in "fix the commit skill", "the pr skill should also …", "make this a change to the skills" or "send this upstream to the skills repo"; when the `audit` or `writing` skill hands over an addition to its general catalogue; or for `/contribute`.
+argument-hint: "[what to change]"
+allowed-tools: Bash("${CLAUDE_SKILL_DIR}/scripts/source.sh" *)
+---
+
+# Contribute
+
+Change these skills in their source repo, through a PR: $ARGUMENTS
+
+An installed plugin is a read-only copy: the cache is replaced on its next update, so a change made there is lost.
+Every change to a skill, a rule, a hook or a catalogue goes to the source repo as a PR, and reaches the projects with their next plugin update once it is merged.
+
+## The source
+
+!`"${CLAUDE_SKILL_DIR}/scripts/source.sh" "${CLAUDE_SKILL_DIR}"`
+
+`repo:` is the repo that these plugins were installed from, and each `clone:` line a clone of it under `$HOME`, with its branch and whether it has uncommitted changes.
+If the repo is `unknown`, ask the user for it.
+
+## 1. Here or in the project
+
+Decide this first.
+A change that only the session's project needs stays in the project's settings, the nearest `.claude/skill-config/` at or above the working directory: a value in `project.yml`, a block override in `<skill>.njk`, a project rule in `rules/`, or a habit in `audit/`.
+Make that change there, in the repo that holds the settings, and stop.
+
+The test is the "What goes where" section of the source repo's `CLAUDE.md`: no project facts in a skill, and blockr's workflow is the reference.
+A difference between projects that is a value but has no profile key yet is a change here: the new key, with its default, goes to the source repo, and the project's value to its profile.
+If the change could go either way, ask the user.
+
+## 2. Find or make a clone
+
+- **A clean clone** from the list: use it.
+- **A clone with uncommitted changes or on another branch:** leave its state alone, and add a worktree from it, `git -C <clone> worktree add <clone>-<descriptor> -b <branch> origin/<default>`.
+- **No clone:** `gh repo clone <repo> "$(mktemp -d)/skills"`.
+
+Fetch first, and branch from the remote's default branch, never from a local branch that may be stale.
+If `gh repo view <repo> --json viewerPermission --jq .viewerPermission` reports `READ` or `TRIAGE`, push to a fork instead: `gh repo fork <repo> --remote=false`, then add it as the remote `fork` in the clone.
+
+The session's working directory stays in the project.
+Address the clone by absolute path, with `git -C <clone>` and `node <clone>/tools/...`.
+
+## 3. Edit the source
+
+Read the clone's `CLAUDE.md` before the edit: it says where each kind of change goes, how a templated skill is built, and the shape a skill keeps.
+
+- Edit the source, never the installed copy (`${CLAUDE_SKILL_DIR}`, anything under `~/.claude/plugins`) and never the rendered text that the session shows.
+  A templated skill's text is in its `template.md.njk`, a rule's in `rules/<name>.md.njk`, a catalogue entry in the skill's `references/`, and a profile key in the canonical `profile.schema.yml`.
+- An issue in the source repo gets the branch name `<n>-<descriptor>`; without one, a short descriptive name.
+- The repo is public: write examples in general terms, with no name, data or link from the session's project, as the `public-text` rule says.
+
+## 4. Run the checks
+
+From the clone:
+
+- `node tools/check-templates.mjs`, with the project's settings directory as an argument when the change touches a template that the project overrides or a key it sets.
+- `tools/sync-renderer.sh` after a change to the renderer or the schema, then `tools/sync-renderer.sh --check`.
+- `claude plugin validate .` and `claude plugin validate plugins/<plugin>` for each plugin the change touches; the only warning should be the missing version.
+- The `public-text` rule, against the diff and the commit message.
+
+Fix what fails before going on.
+
+## 5. Open the PR
+
+Commit in the clone: an imperative subject under 70 characters, and a body that says why.
+Push the branch to `origin`, or to `fork` without push access, and open the PR against the default branch:
+
+```sh
+gh pr create --repo <repo> --base <default> [--head <me>:<branch>] --title "<subject>" --body "<body>"
+```
+
+The body is a short `## Summary` of two to five bullets, and `Fixes #<n>` when an issue stands behind it.
+Say what prompted the change in general terms, such as "a correction in a project's review", never by the project's name or its issues.
+Open the PR yourself rather than through `/pr`, which reads the session's project's profile, not the source repo's.
+Never merge it.
+
+Then tell the user the PR's link, and that the change reaches the project with its next plugin update once the PR is merged.
+Until then the session runs the installed copy.
+Name the clone or worktree that holds the branch: review fixes go there, and it can go once the PR is merged.
