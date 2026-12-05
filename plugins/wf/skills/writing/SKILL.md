@@ -55,6 +55,6 @@ When the user objects to a sentence or a word, or asks to add one, propose an ad
 - **The user's call.** Show the example or the entry in the reply, rendered, and add it only once the user says yes.
 - **Where the files live.** The catalogue is part of this skill, in `references/` of its source repo.
   An installed copy, such as a plugin cache or a copy that a workspace provisions, is replaced on its next update, so never edit it there.
-  Make the change in a clone of the skill's source repo, pull first, commit and push; if this session has none, give the user the example or entry to add there.
+  Hand the addition to the `contribute` skill, which makes it in the source repo and opens a PR.
 - **The output style.** If the user has an output style with before and after pairs, such as one built from this catalogue, it carries a few of them in every session.
   When a habit keeps coming back, offer to move one of its pairs there; the user picks which.
